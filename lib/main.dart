@@ -31,6 +31,7 @@ class MyCustom extends StatefulWidget{
 class MyCustomState extends State<MyCustom>{
   List myTodos=[];  
   final titleController=TextEditingController();
+  final descriptionController=TextEditingController();
   void deleteItems(){
     setState(() {
       myTodos.clear();
@@ -39,10 +40,12 @@ class MyCustomState extends State<MyCustom>{
 
   void addItem(){
     final text=titleController.text.trim();
+    final description=descriptionController.text.trim();
     setState(() {
       final id=myTodos.length+1;
-      myTodos.add(Todo(id,text));
+      myTodos.add(Todo(id,text,description));
       titleController.clear();
+      descriptionController.clear();
 
     });
   }
@@ -66,11 +69,14 @@ class MyCustomState extends State<MyCustom>{
           
           child: Column(
             children: [
-               Row(
+               Column(
             children: [
-              Expanded(child:MyInput(
+              MyInput(
                 controller: titleController,
-              ) ),
+              ) ,
+              MyInput(
+                controller: descriptionController,
+              ) ,
               MyButton(text:'new todo',onPress:addItem)
             ],
           ),
@@ -90,6 +96,27 @@ class MyCustomState extends State<MyCustom>{
   }
 }
 
+class DetailScreen extends StatelessWidget{
+  const DetailScreen({super.key,required this.todo});
+  final Todo todo;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        child: Column(
+          children: [
+            TextButton(onPressed: (){
+              Navigator.pop(context);
+            }, child: Text('this is the back button')),
+            Text(todo.title),
+            Expanded(child: Text(todo.description))
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class MyTodo extends StatelessWidget{
   const MyTodo({super.key,required this.onPress,required this.todo});
   final Todo todo;
@@ -97,13 +124,25 @@ class MyTodo extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 50,
-      child:Row(children: [
-        Text('${todo.id}'),
+    return InkWell(
+      onTap: (){
+        Navigator.push(context,
+        MaterialPageRoute(builder: (context)=>DetailScreen(todo: todo)));
+      },
+      child: Container(
+      child:Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+        Column(
+          children: [
+            Text('${todo.id}'),
         Text('${todo.title}'),
+        Text('${todo.description}')
+          ],
+        ),
         MyButton(text: 'delete', onPress: onPress)
       ],),
+    ),
     );
   }
 }
@@ -145,12 +184,13 @@ class MyButton extends StatelessWidget{
 class Todo {
   String title;
   int id; 
+  String description;
 
-  Todo(this.id ,this.title);
+  Todo(this.id ,this.title,this.description);
 
   @override
   String toString(){
-    return '${this.id} of  ${this.title}';
+    return '${this.id} of  ${this.title} and ${this.description}';
   }
   
 }
